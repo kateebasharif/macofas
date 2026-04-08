@@ -1,0 +1,159 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jevia Online Store</title>
+  <style>
+    body {font-family: Arial, sans-serif; margin:0; background:#f5f5f5;}
+    header {background:#222; color:#fff; padding:20px; text-align:center;}
+    nav {display:flex; justify-content:center; background:#444; flex-wrap:wrap;}
+    nav a {color:#fff; padding:10px 20px; text-decoration:none;}
+    nav a:hover {background:#777;}
+    .container {padding:20px; display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:20px;}
+    .product {background:#fff; padding:15px; border-radius:10px; box-shadow:0 0 10px rgba(0,0,0,0.1); text-align:center;}
+    .product img {width:50%; height:200px; object-fit:cover;}
+    .product button {background:#28a745; color:#fff; border:none; padding:10px; margin-top:10px; cursor:pointer; border-radius:5px;}
+    .product button:hover {background:#218838;}
+    .section {background:#fff; margin:20px; padding:20px; border-radius:10px;}
+    input, textarea, select {width:100%; padding:10px; margin:8px 0; border-radius:5px; border:1px solid #ccc;}
+    button.checkout {background:#007bff; color:#fff; border:none; padding:10px; cursor:pointer; border-radius:5px;}
+    button.checkout:hover {opacity:0.9;}
+    .error {color:red;}
+    .success {color:green;}
+    footer {text-align:center; padding:20px; background:#222; color:#fff; margin-top:20px;}
+  </style>
+</head>
+<body><header>
+  <h1>Jevia Online Store</h1>
+  <p>Your trusted shopping partner in Uganda</p>
+</header><nav>
+  <a href="#">Home</a>
+  <a href="#products">Products</a>
+  <a href="#cart">Cart (<span id="cart-count">0</span>)</a>
+  <a href="#checkout">Checkout</a>
+</nav><div class="container" id="products">
+  <div class="product">
+    <img src="images/shoe.jpg" >
+    <h3>Stylish Shoes</h3>
+    <p>UGX 160,000</p>
+    <button onclick="addToCart('Stylish Shoes',160000)">Add to Cart</button>
+  </div>
+  <div class="product">
+<img src="images/bag.jpg" >
+
+    <h3>Leather Bag</h3>
+    <p>UGX 80,000</p>
+    <button onclick="addToCart('Leather Bag',80000)">Add to Cart</button>
+  </div>
+  <div class="product">
+     <img src="images/watch.jpg" >
+    <h3>Smart Watch</h3>
+    <p>UGX 120,000</p>
+    <button onclick="addToCart('Smart Watch',120000)">Add to Cart</button>
+  </div>
+
+</div><div class="section" id="cart">
+  <h2>Your Cart</h2>
+  <ul id="cart-items"></ul>
+  <p><strong>Total: UGX <span id="total">0</span></strong></p>
+</div><div class="section" id="checkout">
+  <h2>Checkout</h2>
+  <form onsubmit="placeOrder(event)">
+    <input type="text" id="name" placeholder="Full Name" required>
+    <input type="tel" id="phone" placeholder="Phone Number" required>
+    <textarea id="address" placeholder="Delivery Address" required></textarea><label>Select Payment Method:</label>
+<select id="payment" required>
+  <option value="">--Choose Payment--</option>
+  <option value="MTN MoMo">MTN Mobile Money</option>
+  <option value="Airtel Money">Airtel Money</option>
+  <option value="Cash on Delivery">Cash on Delivery</option>
+</select>
+
+<button class="checkout" type="submit">Place Order</button>
+
+  </form>
+  <p id="order-msg"></p>
+</div><div class="section">
+  <h2>Contact Us</h2>
+  <p><strong>Email:</strong> jevia.store@gmail.com</p>
+  <p><strong>Phone:</strong> +256 700000000</p>
+  <p><strong>Address:</strong> Kampala, Uganda</p>
+</div><footer>
+  <p>&copy; 2026 Jevia Online Store</p>
+</footer><script>
+  let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+  function addToCart(name, price) {
+    cart.push({name, price});
+    localStorage.setItem('cart', JSON.stringify(cart));
+    displayCart();
+  }
+
+  function displayCart() {
+    const list = document.getElementById('cart-items');
+    const totalEl = document.getElementById('total');
+    const countEl = document.getElementById('cart-count');
+
+    list.innerHTML = '';
+    let total = 0;
+
+    cart.forEach((item, index) => {
+      total += item.price;
+      const li = document.createElement('li');
+      li.innerHTML = `${item.name} - UGX ${item.price.toLocaleString()} <button onclick="removeItem(${index})">Remove</button>`;
+      list.appendChild(li);
+    });
+
+    totalEl.textContent = total.toLocaleString();
+    countEl.textContent = cart.length;
+  }
+
+  function removeItem(index) {
+    cart.splice(index,1);
+    localStorage.setItem('cart', JSON.stringify(cart));
+    displayCart();
+  }
+
+  function placeOrder(e) {
+    e.preventDefault();
+
+    const msg = document.getElementById('order-msg');
+    msg.className = '';
+
+    if(cart.length === 0) {
+      msg.textContent = 'Your cart is empty!';
+      msg.classList.add('error');
+      return;
+    }
+
+    const name = document.getElementById('name').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const address = document.getElementById('address').value.trim();
+    const payment = document.getElementById('payment').value;
+
+    if(!payment) {
+      msg.textContent = 'Please select a payment method.';
+      msg.classList.add('error');
+      return;
+    }
+
+    // Simulated payment process
+    let paymentMsg = '';
+    if(payment === 'MTN MoMo' || payment === 'Airtel Money') {
+      paymentMsg = `A payment request has been sent to ${phone}. Please enter your PIN on your phone.`;
+    } else {
+      paymentMsg = 'You will pay cash upon delivery.';
+    }
+
+    msg.textContent = `Thank you ${name}! Order placed successfully. ${paymentMsg}`;
+    msg.classList.add('success');
+
+    cart = [];
+    localStorage.removeItem('cart');
+    displayCart();
+    e.target.reset();
+  }
+
+  displayCart();
+</script></body>
+</html>
